@@ -8,7 +8,11 @@ user    0m39.319s
 sys     0m0.169s
 """
 import concurrent.futures
-import math
+import sys
+
+sys.path.insert(0, str(__import__('pathlib').Path(__file__).resolve().parents[2]))
+
+from shared_utils.math_utils import is_prime
 
 PRIMES = [
     1116281,
@@ -25,18 +29,6 @@ PRIMES = [
     115797848077099,
     1099726899285419
 ] * 5
-
-
-def is_prime(n):
-    """判断素数"""
-    if n % 2 == 0:
-        return False
-
-    sqrt_n = int(math.floor(math.sqrt(n)))
-    for i in range(3, sqrt_n + 1, 2):
-        if n % i == 0:
-            return False
-    return True
 
 
 def main():
