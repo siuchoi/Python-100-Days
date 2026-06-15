@@ -15,6 +15,7 @@ conemail varchar(255) default'' comment '邮箱',
 primary key (conid)
 );
 """
+import os
 import pymysql
 
 INSERT_CONTACTER = """
@@ -171,9 +172,12 @@ def find_contacters(con):
 
 
 def main():
-    con = pymysql.connect(host='1.2.3.4', port=3306,
-                          user='yourname', passwd='yourpass',
-                          db='address', charset='utf8',
+    con = pymysql.connect(host=os.environ.get('DB_HOST', '127.0.0.1'),
+                          port=int(os.environ.get('DB_PORT', 3306)),
+                          user=os.environ.get('DB_USER', 'guest'),
+                          passwd=os.environ.get('DB_PASSWORD', ''),
+                          db=os.environ.get('DB_NAME', 'address'),
+                          charset='utf8',
                           autocommit=True,
                           cursorclass=pymysql.cursors.DictCursor)
     while True:

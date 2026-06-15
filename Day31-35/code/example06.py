@@ -16,6 +16,7 @@ dumps / loads
 """
 import base64
 import json
+import os
 import redis
 
 from example02 import Person
@@ -28,8 +29,9 @@ class PersonJsonEncoder(json.JSONEncoder):
 
 
 def main():
-    cli = redis.StrictRedis(host='120.77.222.217', port=6379, 
-                            password='123123')
+    cli = redis.StrictRedis(host=os.environ.get('REDIS_HOST', '127.0.0.1'),
+                            port=int(os.environ.get('REDIS_PORT', 6379)),
+                            password=os.environ.get('REDIS_PASSWORD', ''))
     data = base64.b64decode(cli.get('guido'))
     with open('guido2.jpg', 'wb') as file_stream:
         file_stream.write(data)
