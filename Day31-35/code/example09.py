@@ -3,11 +3,14 @@
 所谓横切关注功能就是很多地方都会用到但跟正常业务又逻辑没有必然联系的功能
 装饰器实际上是实现了设计模式中的代理模式 - AOP（面向切面编程）
 """
+import logging
 from functools import wraps
 from random import randint
 from time import time, sleep
 
 import pymysql
+
+logger = logging.getLogger(__name__)
 
 
 def record(output):
@@ -31,19 +34,29 @@ def output_to_console(fname, duration):
 
 
 def output_to_file(fname, duration):
-    with open('log.txt', 'a') as file_stream:
-        file_stream.write('%s: %.3f秒\n' % (fname, duration))
+    try:
+        with open('log.txt', 'a') as file_stream:
+            file_stream.write('%s: %.3f秒\n' % (fname, duration))
+    except OSError as err:
+        logger.error('写入日志文件失败: %s', err)
 
 
 def output_to_db(fname, duration):
-    con = pymysql.connect(host='localhost', port=3306,
-                          database='test', charset='utf8',
-                          user='root', password='123456',
-                          autocommit=True)
+    try:
+        con = pymysql.connect(host='localhost', port=3306,
+                              database='test', charset='utf8',
+                              user='root', password='123456',
+                              autocommit=True)
+    except pymysql.MySQLError as err:
+        logger.error('数据库连接失败: %s', err)
+        raise
     try:
         with con.cursor() as cursor:
             cursor.execute('insert into tb_record values (default, %s, %s)',
                            (fname, '%.3f' % duration))
+    except pymysql.MySQLError as err:
+        logger.error('写入数据库失败: %s', err)
+        raise
     finally:
         con.close()
 
