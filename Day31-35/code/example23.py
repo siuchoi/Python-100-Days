@@ -2,8 +2,11 @@
 协程（coroutine）- 可以在需要时进行切换的相互协作的子程序
 """
 import asyncio
+import sys
 
-from example15 import is_prime
+sys.path.insert(0, str(__import__('pathlib').Path(__file__).resolve().parents[2]))
+
+from shared_utils.math_utils import is_prime
 
 
 def num_generator(m, n):
@@ -44,4 +47,4 @@ def main():
 
 
 if __name__ == '__main__':
-	main()
+    main()

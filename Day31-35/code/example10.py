@@ -1,27 +1,13 @@
 """
-装饰类的装饰器 - 单例模式 - 一个类只能创建出唯一的对象
-上下文语法：
+装饰类（装饰器） - 单例模式 - 一个类只能创建唯一的对象
+上下文语法
 __enter__ / __exit__
 """
-import threading
+import sys
 
-from functools import wraps
+sys.path.insert(0, str(__import__('pathlib').Path(__file__).resolve().parents[2]))
 
-
-def singleton(cls):
-    """单例装饰器"""
-    instances = {}
-    lock = threading.Lock()
-
-    @wraps(cls)
-    def wrapper(*args, **kwargs):
-        if cls not in instances:
-            with lock:
-                if cls not in instances:
-                    instances[cls] = cls(*args, **kwargs)
-        return instances[cls]
-
-    return wrapper
+from shared_utils.concurrency import singleton
 
 
 @singleton

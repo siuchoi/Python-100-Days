@@ -3,23 +3,11 @@
 元数据 - 描述数据的数据 - metadata
 元类 - 描述类的类 - metaclass - 继承自type
 """
-import threading
+import sys
 
+sys.path.insert(0, str(__import__('pathlib').Path(__file__).resolve().parents[2]))
 
-class SingletonMeta(type):
-    """自定义元类"""
-
-    def __init__(cls, *args, **kwargs):
-        cls.__instance = None
-        cls.lock = threading.Lock()
-        super().__init__(*args, **kwargs)
-
-    def __call__(cls, *args, **kwargs):
-        if cls.__instance is None:
-            with cls.lock:
-                if cls.__instance is None:
-                    cls.__instance = super().__call__(*args, **kwargs)
-        return cls.__instance
+from shared_utils.concurrency import SingletonMeta
 
 
 class President(metaclass=SingletonMeta):
