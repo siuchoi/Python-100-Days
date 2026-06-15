@@ -5,6 +5,7 @@
 2. 给数据生成签名验证数据没有被恶意篡改
 3. 云存储服务的秒传功能（去重功能）
 """
+import hashlib
 
 
 class StreamHasher():
@@ -17,8 +18,10 @@ class StreamHasher():
             size - 每次读取数据的大小
         """
         self.size = size
-        cls = getattr(__import__('hashlib'), algorithm.lower())
-        self.hasher = cls()
+        try:
+            self.hasher = hashlib.new(algorithm.lower())
+        except ValueError:
+            raise ValueError(f'不支持的哈希算法: {algorithm}')
     
 
     def digest(self, file_stream):
@@ -40,12 +43,15 @@ def main():
     hasher1 = StreamHasher()
     hasher2 = StreamHasher('sha1')
     hasher3 = StreamHasher('sha256')
-    with open('Python-3.7.2.tar.xz', 'rb') as file_stream:
-        print(hasher1.digest(file_stream))
-        file_stream.seek(0, 0)
-        print(hasher2.digest(file_stream))
-        file_stream.seek(0, 0)
-        print(hasher3(file_stream))
+    try:
+        with open('Python-3.7.2.tar.xz', 'rb') as file_stream:
+            print(hasher1.digest(file_stream))
+            file_stream.seek(0, 0)
+            print(hasher2.digest(file_stream))
+            file_stream.seek(0, 0)
+            print(hasher3(file_stream))
+    except FileNotFoundError as err:
+        print(f'文件未找到: {err}')
 
 
 if __name__ == '__main__':

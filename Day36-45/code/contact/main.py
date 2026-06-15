@@ -15,7 +15,10 @@ conemail varchar(255) default'' comment '邮箱',
 primary key (conid)
 );
 """
+import logging
 import pymysql
+
+logger = logging.getLogger(__name__)
 
 INSERT_CONTACTER = """
 insert into tb_contacter (conname, contel, conemail) 
@@ -65,8 +68,9 @@ def add_new_contacter(con):
                               (name, tel, email)) == 1:
                 print('添加联系人成功!')
     except pymysql.MySQLError as err:
-        print(err)
+        logger.error('添加联系人失败: %s', err)
         print('添加联系人失败!')
+        raise
 
 
 def delete_contacter(con, contacter):
@@ -75,8 +79,9 @@ def delete_contacter(con, contacter):
             if cursor.execute(DELETE_CONTACTER, (contacter.id, )) == 1:
                 print('联系人已经删除!')
     except pymysql.MySQLError as err:
-        print(err)
+        logger.error('删除联系人失败: %s', err)
         print('删除联系人失败!')
+        raise
 
 
 def edit_contacter_info(con, contacter):
@@ -91,8 +96,9 @@ def edit_contacter_info(con, contacter):
                                contacter.email, contacter.id)) == 1:
                 print('联系人信息已经更新!')
     except pymysql.MySQLError as err:
-        print(err)
+        logger.error('更新联系人信息失败: %s', err)
         print('更新联系人信息失败!')
+        raise
 
 
 def show_contacter_detail(con, contacter):
@@ -117,9 +123,15 @@ def show_search_result(con, cursor):
     if len(contacters_list) > 0:
         choice = input('是否查看联系人详情?(yes|no)')
         if choice.lower() == 'yes':
-            index = int(input('请输入编号: '))
-            if 0 <= index < cursor.rowcount:
+            try:
+                index = int(input('请输入编号: '))
+            except ValueError:
+                print('请输入有效的数字!')
+                return
+            if 0 <= index < len(contacters_list):
                 show_contacter_detail(con, contacters_list[index])
+            else:
+                print('编号不在有效范围内!')
 
 
 def find_all_contacters(con):
@@ -142,7 +154,8 @@ def find_all_contacters(con):
                     print('没有下一页记录!')
                     break
     except pymysql.MySQLError as err:
-        print(err)
+        logger.error('查询联系人失败: %s', err)
+        print('查询联系人失败!')
 
 
 def find_contacters_by_name(con):
@@ -153,7 +166,8 @@ def find_contacters_by_name(con):
                            ('%' + name + '%', ))
             show_search_result(con, cursor)
     except pymysql.MySQLError as err:
-        print(err)
+        logger.error('搜索联系人失败: %s', err)
+        print('搜索联系人失败!')
 
 
 def find_contacters(con):
@@ -161,7 +175,11 @@ def find_contacters(con):
         print('1. 查看所有联系人')
         print('2. 搜索联系人')
         print('3. 退出查找')
-        choice = int(input('请输入: '))
+        try:
+            choice = int(input('请输入: '))
+        except ValueError:
+            print('请输入有效的数字!')
+            continue
         if choice == 1:
             find_all_contacters(con)
         elif choice == 2:
@@ -171,26 +189,40 @@ def find_contacters(con):
 
 
 def main():
-    con = pymysql.connect(host='1.2.3.4', port=3306,
-                          user='yourname', passwd='yourpass',
-                          db='address', charset='utf8',
-                          autocommit=True,
-                          cursorclass=pymysql.cursors.DictCursor)
-    while True:
-        print('=====通讯录=====')
-        print('1. 新建联系人')
-        print('2. 查找联系人')
-        print('3. 退出系统')
-        print('===============')
-        choice = int(input('请选择: '))
-        if choice == 1:
-            add_new_contacter(con)
-        elif choice == 2:
-            find_contacters(con)
-        elif choice == 3:
-            con.close()
-            print('谢谢使用, 再见！')
-            break
+    try:
+        con = pymysql.connect(host='1.2.3.4', port=3306,
+                              user='yourname', passwd='yourpass',
+                              db='address', charset='utf8',
+                              autocommit=True,
+                              cursorclass=pymysql.cursors.DictCursor)
+    except pymysql.MySQLError as err:
+        logger.error('数据库连接失败: %s', err)
+        print('数据库连接失败, 请检查配置!')
+        return
+    try:
+        while True:
+            print('=====通讯录=====')
+            print('1. 新建联系人')
+            print('2. 查找联系人')
+            print('3. 退出系统')
+            print('===============')
+            try:
+                choice = int(input('请选择: '))
+            except ValueError:
+                print('请输入有效的数字!')
+                continue
+            if choice == 1:
+                try:
+                    add_new_contacter(con)
+                except pymysql.MySQLError:
+                    pass
+            elif choice == 2:
+                find_contacters(con)
+            elif choice == 3:
+                print('谢谢使用, 再见！')
+                break
+    finally:
+        con.close()
 
 
 if __name__ == '__main__':
