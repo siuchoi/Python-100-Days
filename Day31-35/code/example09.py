@@ -3,6 +3,7 @@
 所谓横切关注功能就是很多地方都会用到但跟正常业务又逻辑没有必然联系的功能
 装饰器实际上是实现了设计模式中的代理模式 - AOP（面向切面编程）
 """
+import os
 from functools import wraps
 from random import randint
 from time import time, sleep
@@ -36,9 +37,12 @@ def output_to_file(fname, duration):
 
 
 def output_to_db(fname, duration):
-    con = pymysql.connect(host='localhost', port=3306,
-                          database='test', charset='utf8',
-                          user='root', password='123456',
+    con = pymysql.connect(host=os.environ.get('DB_HOST', 'localhost'),
+                          port=int(os.environ.get('DB_PORT', 3306)),
+                          database=os.environ.get('DB_NAME', 'test'),
+                          charset='utf8',
+                          user=os.environ.get('DB_USER', 'root'),
+                          password=os.environ.get('DB_PASSWORD', ''),
                           autocommit=True)
     try:
         with con.cursor() as cursor:
